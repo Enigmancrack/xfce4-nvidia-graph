@@ -1,0 +1,9 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=CPU Graph with task manager
+Comment=CPU load, RAM and temperature, with a task manager on click
+Icon=org.xfce.panel.cpugraph
+X-XFCE-Module=cpugraph-tasks
+X-XFCE-Unique=FALSE
+X-XFCE-API=2.0
