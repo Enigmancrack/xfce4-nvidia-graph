@@ -285,7 +285,7 @@ resize_history (const shared_ptr<CPUGraph> &base, gssize history_size)
 
     if (cap_pow2 != old_cap_pow2)
     {
-        const auto old_data = move(base->history.data);
+        auto old_data = move(base->history.data);
         const gssize old_mask = base->history.mask();
         const gssize old_offset = base->history.offset;
 
@@ -301,6 +301,9 @@ resize_history (const shared_ptr<CPUGraph> &base, gssize history_size)
                     base->history.data[core][i] = old_data[core][(old_offset + i) & old_mask];
             }
         }
+
+        /* Free the old buffers first, otherwise there is nothing to trim */
+        old_data.clear ();
 
 #ifdef HAVE_MALLOC_TRIM
         malloc_trim (0);
@@ -344,12 +347,14 @@ size_cb (XfcePanelPlugin *plugin, guint plugin_size, const shared_ptr<CPUGraph> 
     /* Expand history size for the non-linear time-scale mode.
      *   128 * pow(1.04, 128) = 19385.5175366781
      *   163 * pow(1.04, 163) = 97414.11965601446
+     * The linear mode needs one sample per pixel, so it does not reserve that memory.
      */
-    history = ceil (history * pow(NONLINEAR_MODE_BASE, history));
+    if (base->non_linear)
+        history = ceil (history * pow(NONLINEAR_MODE_BASE, history));
     if (G_UNLIKELY (history < 0 || history > MAX_HISTORY_SIZE))
         history = MAX_HISTORY_SIZE;
 
-    if (history > base->history.cap_pow2)
+    if (!base->non_linear || history > base->history.cap_pow2)
         resize_history (base, history);
     else
         base->history.size = history;
@@ -1016,6 +1021,9 @@ CPUGraph::set_nonlinear_time (bool non_linear_arg)
         non_linear = non_linear_arg;
         if (!non_linear)
             non_linear_cache = {};
+        nearest_cache = {};
+        /* The two modes need a different history capacity */
+        size_cb (plugin, xfce_panel_plugin_get_size (plugin), shared_from_this ());
         queue_draw (shared_from_this ());
     }
 }

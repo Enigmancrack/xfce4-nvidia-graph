@@ -6,7 +6,7 @@ CFLAGS   ?= -O2 -Wall
 CXXFLAGS ?= -O2 -Wall
 INSTALL  ?= install
 
-VERSION  := 1.0.0
+VERSION  := 1.0.1
 PKGS     := gtk+-3.0 libxfce4panel-2.0 libxfce4ui-2 libxfce4util-1.0 libxfconf-0
 PKG_CFLAGS ?= $(shell pkg-config --cflags $(PKGS))
 PKG_LIBS   ?= $(shell pkg-config --libs $(PKGS))
